@@ -19,7 +19,8 @@
 
 | 강 | 제목 |
 |---|---|
-| 0강 | [함께 시작해요 — 전체 목차와 이 강의를 시작하는 이유](lectures/lecture-00.md) |
+| 0강 | [함께 시작해요 — 이 강의를 시작하게 된 이유와 다짐](lectures/lecture-00.md) |
+| 목차 | [전체 목차 — 30강 한눈에 보기](lectures/toc.md) |
 | 1강 | [명리학 첫걸음 — 무엇을, 어떻게 배울까?](lectures/lecture-01.md) |
 | 2강 | [사주팔자란? — 네 기둥, 여덟 글자](lectures/lecture-02.md) |
 | 3강 | [사주표 읽는 법 — 천간, 지지, 그리고 '나'](lectures/lecture-03.md) |
