@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 사주 여덟 글자 뽑기</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 다정하고 차분함. 처음 사주를 뽑아 보는 사람을 옆에서 도와주는 느낌.
+IDEA: 생일을 넣으면 강의에서 배운 사주표 모양 그대로 여덟 글자가 나온다.
+PICTURE: 오행 색으로 칠한 여덟 칸 사주표, 일간에 동그라미.
+COLOUR and TYPE: 흰 종이, 27강의 진한 보라 하나, 오행 다섯 색은 글자 칸에만. 글자는 Noto Sans KR, 큰 글자는 Gowun Batang.
+LAYOUT: 한 줄 세로 흐름, 최대 680px. 입력 → 버튼 → 사주표 → 세어 보기.
+*/
+:root{color-scheme:light;--bg:#f7f6fa;--paper:#fff;--ink:#1f1d26;--soft:#5f5b6b;--line:#e4e1ea;--acc:#3F2A7A;--tint:#f0ecf8;
+--mok:#2E7D32;--hwa:#C8442B;--to:#A8780F;--geum:#6B7680;--su:#1F4E8C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:clamp(20px,4vw,40px) max(5vw,16px) 48px}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:3px 12px;margin:0 0 10px}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.2;margin:0 0 8px;font-weight:900;color:var(--acc);text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 22px;text-wrap:pretty}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);margin:0 0 18px}
+.row{margin:0 0 18px}.row:last-child{margin:0}
+.lab{display:block;font-weight:700;margin:0 0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;font:inherit;font-weight:700;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.sel{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:inherit;font-size:18px;min-height:52px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.small{font-size:14px;color:var(--soft)}
+.go{width:100%;font:inherit;font-size:20px;font-weight:900;min-height:60px;border:0;border-radius:16px;background:var(--acc);color:#fff;cursor:pointer;margin:4px 0 0}
+.err{color:#b3261e;font-weight:700;min-height:0;margin:10px 0 0}
+[hidden]{display:none!important}
+.when{font-weight:700;margin:0 0 14px;text-wrap:pretty}
+table.saju{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;margin:0 -6px}
+.saju th{font-size:15px;color:var(--soft);font-weight:700;padding:0 0 2px}
+.saju td{height:clamp(88px,20vw,112px);border-radius:16px;text-align:center;vertical-align:middle;color:#fff;position:relative;padding:4px}
+.saju td.none{background:var(--tint);color:var(--soft);font-size:14px}
+.g{display:block;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(30px,8vw,42px);line-height:1.1}
+.h{display:block;font-size:14px;opacity:.92}
+.saju td.me{box-shadow:0 0 0 4px var(--paper),0 0 0 7px var(--ink)}
+.me-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.rowlab{font-size:14px;color:var(--soft);font-weight:700;text-align:right;width:64px}
+.mok{background:var(--mok)}.hwa{background:var(--hwa)}.to{background:var(--to)}.geum{background:var(--geum)}.su{background:var(--su)}
+h2{font-size:20px;margin:0 0 12px}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center}
+.bars .n{font-weight:700}.bar{height:18px;border-radius:9px;background:var(--tint);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.yy{display:flex;gap:10px;margin:14px 0 0}.yy div{flex:1;background:var(--tint);border-radius:14px;padding:10px;text-align:center;font-weight:700}
+.yy b{font-size:24px;display:block}
+ul.notes{margin:0;padding-left:20px}ul.notes li{margin:6px 0;text-wrap:pretty}
+.foot{color:var(--soft);font-size:14px;text-align:center;margin:22px 0 0}
+</style></head><body><div class="wrap">
+<span class="tag">사주명리 첫걸음 · 27강 실습</span>
+<h1>내 사주 여덟 글자 뽑기</h1>
+<p class="lead">생년월일과 태어난 시각을 고르고 버튼을 누르면, 강의에서 배운 사주표 모양 그대로 여덟 글자가 나와요.</p>
+
+<div class="card">
+  <div class="row"><span class="lab">달력</span>
+    <div class="seg" id="cal"><button type="button" data-v="s" aria-pressed="true">양력</button><button type="button" data-v="l" aria-pressed="false">음력</button></div>
+  </div>
+  <div class="row"><span class="lab">태어난 날</span>
+    <div class="sel"><select id="y" aria-label="년"></select><select id="m" aria-label="월"></select><select id="d" aria-label="일"></select></div>
+    <label class="chk" id="leapw" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+  </div>
+  <div class="row"><span class="lab">태어난 시각</span>
+    <div class="sel"><select id="hh" aria-label="시"></select><select id="mm" aria-label="분"></select></div>
+    <label class="chk"><input type="checkbox" id="corr" checked> 한국 시간 30분 보정하기 <span class="small">(26강)</span></label>
+  </div>
+  <button class="go" id="go" type="button">여덟 글자 뽑기</button>
+  <p class="err" id="err" role="alert"></p>
+</div>
+
+<section id="res" hidden aria-live="polite">
+  <div class="card">
+    <p class="when" id="when"></p>
+    <table class="saju"><thead><tr><th></th><th>시주</th><th>일주</th><th>월주</th><th>연주</th></tr></thead>
+    <tbody><tr id="tr1"><th class="rowlab">천간</th></tr><tr id="tr2"><th class="rowlab">지지</th></tr></tbody></table>
+    <p class="small" style="margin:12px 0 0">테두리 친 칸이 <b>일간</b>, 바로 “나”예요. 사주표는 오른쪽 연주부터 왼쪽으로 읽어요.</p>
+  </div>
+  <div class="card"><h2>오행 세어 보기</h2><div class="bars" id="bars"></div>
+    <div class="yy"><div>양<b id="yang"></b></div><div>음<b id="eum"></b></div></div></div>
+  <div class="card"><h2>알아 두면 좋아요</h2><ul class="notes" id="notes"></ul></div>
+</section>
+<p class="foot">입력한 생일은 이 화면 안에서만 계산돼요. 어디에도 저장하거나 보내지 않아요.</p>
+</div>
+<script>
+{
+const D=/*DATA*/{};
+const $=id=>document.getElementById(id);
+const GAN=['갑','을','병','정','무','기','경','신','임','계'],GANH='甲乙丙丁戊己庚辛壬癸';
+const JI=['자','축','인','묘','진','사','오','미','신','유','술','해'],JIH='子丑寅卯辰巳午未申酉戌亥';
+const OH=['목','화','토','금','수'],OHC=['mok','hwa','to','geum','su'],OHV=['--mok','--hwa','--to','--geum','--su'];
+const ganOh=g=>Math.floor(g/2),jiOh=j=>[4,2,0,0,2,1,1,2,3,3,2,4][j];
+const JNAME=['소한','입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동','대설'];
+let cal='s';
+const opt=(el,arr,sel)=>{el.innerHTML='';for(const [v,t] of arr){const o=document.createElement('option');o.value=v;o.textContent=t;if(String(v)===String(sel))o.selected=true;el.append(o)}};
+const range=(a,b,f)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
+opt($('y'),range(1900,2100,v=>v+'년'),1975);
+opt($('m'),range(1,12,v=>v+'월'),1);
+opt($('d'),range(1,31,v=>v+'일'),1);
+opt($('hh'),[['x','시각 모름'],...range(0,23,v=>(v<12?'오전 ':'오후 ')+((v%12)||12)+'시')],'x');
+opt($('mm'),range(0,59,v=>v+'분'),0);
+const syncTime=()=>{$('mm').disabled=$('hh').value==='x'};$('hh').addEventListener('change',syncTime);syncTime();
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cal=b.dataset.v;
+  $('cal').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('leapw').hidden=cal!=='l';});
+// day numbers: days since 1900-01-01
+const E0=Date.UTC(1900,0,1),DAY=864e5;
+const dnum=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-E0)/DAY);
+const fromDn=n=>{const t=new Date(E0+n*DAY);return [t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]};
+function lunarToDn(y,m,d,lp){
+  const L=D.lunar;
+  for(let i=0;i<L.length;i++){const e=L[i];if(e[1]===y&&e[2]===m&&e[3]===(lp?1:0)){
+    const len=(L[i+1]?L[i+1][0]:e[0]+30)-e[0];
+    if(d>len)return {err:`그해 음력 ${lp?'윤':''}${m}월은 ${len}일까지 있어요.`};
+    return {n:e[0]+d-1}}}
+  return {err:lp?`음력 ${y}년에는 윤${m}월이 없어요. "윤달이에요"를 꺼 주세요.`:'이 날짜는 계산할 수 없어요.'};
+}
+// wall clock (Seoul) -> UTC minutes since 1970
+const off=w=>{let o=540;for(const [u,oo] of D.tz){if(u+oo<=w)o=oo;else break}return o};
+const D70=dnum(1970,1,1);
+const md=(a,n)=>((a%n)+n)%n;
+function calc(n,h,mi,corr){
+  const known=h!=null;
+  const wall=(n-D70)*1440+(known?h*60+mi:720);
+  const o=off(wall),utc=wall-o;
+  const solar=utc+(corr?510:540);
+  const sdn=Math.floor(solar/1440)+D70,smin=md(solar,1440);
+  // year & month by jeol
+  const [Y]=fromDn(n);let idx=-1;
+  for(let k=(Y-1899-1)*12;k<(Y-1899+2)*12;k++){if(D.jeol[k]<=utc)idx=k}
+  const jy=1899+Math.floor(idx/12),jk=idx%12; // jk 0=소한 1=입춘...
+  const sy=jk===0?jy-1:jy; // saju year (입춘 기준)
+  const ys=md(sy-4,10),yb=md(sy-4,12);
+  const mb=(jk+1)%12,ord=md(mb-2,12),ms=md((ys%5)*2+2+ord,10);
+  // day & hour
+  let dn=known?sdn:n,hb=null,hs=null;
+  if(known){hb=Math.floor(md(smin+60,1440)/120);if(smin>=23*60)dn+=1}
+  const dd=md(dn+10,60),ds=dd%10,db=dd%12;
+  if(known)hs=md((ds%5)*2+hb,10);
+  // near-jeol warning
+  const near=[idx,idx+1].map(k=>D.jeol[k]).some(t=>Math.abs(t-utc)<(known?180:1440));
+  return {y:[ys,yb],m:[ms,mb],d:[ds,db],h:known?[hs,hb]:null,o,utc,smin,near,jk,known};
+}
+function cell(tr,v,isGan,me){
+  const td=document.createElement('td');
+  if(v==null){td.className='none';td.textContent='시각 모름';tr.append(td);return}
+  const oh=isGan?ganOh(v):jiOh(v);td.className=OHC[oh]+(me?' me':'');
+  const g=document.createElement('span');g.className='g';g.textContent=isGan?GAN[v]:JI[v];
+  const h=document.createElement('span');h.className='h';h.textContent=(isGan?GANH[v]:JIH[v])+' · '+OH[oh];
+  td.append(g,h);
+  if(me){const b=document.createElement('span');b.className='me-badge';b.textContent='나';td.append(b)}
+  td.setAttribute('aria-label',(isGan?GAN[v]:JI[v])+' '+OH[oh]+(me?', 일간(나)':''));
+  tr.append(td);
+}
+const fmt=min=>{const h=Math.floor(min/60),m=min%60;return (h<12?'오전 ':'오후 ')+((h%12)||12)+'시 '+String(m).padStart(2,'0')+'분'};
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';
+  const y=+$('y').value,m=+$('m').value,d=+$('d').value;
+  let n;
+  if(cal==='s'){const [a,b,c]=fromDn(dnum(y,m,d));if(b!==m||c!==d){$('err').textContent=`${m}월에는 ${d}일이 없어요. 날짜를 다시 골라 주세요.`;return}n=dnum(y,m,d)}
+  else{const r=lunarToDn(y,m,d,$('leap').checked);if(r.err){$('err').textContent=r.err;return}n=r.n}
+  const known=$('hh').value!=='x',h=known?+$('hh').value:null,mi=known?+$('mm').value:null;
+  const r=calc(n,h,mi,$('corr').checked);
+  const [sy,sm,sd]=fromDn(n);
+  let when=`양력 ${sy}년 ${sm}월 ${sd}일`+(cal==='l'?` (음력 ${y}년 ${$('leap').checked?'윤':''}${m}월 ${d}일)`:'');
+  if(known)when+=` ${fmt(h*60+mi)}생`+` → ${JI[r.h[1]]}시`;
+  $('when').textContent=when;
+  const t1=$('tr1'),t2=$('tr2');t1.querySelectorAll('td').forEach(x=>x.remove());t2.querySelectorAll('td').forEach(x=>x.remove());
+  const cols=[r.h,r.d,r.m,r.y];
+  cols.forEach((c,i)=>{cell(t1,c?c[0]:null,true,i===1);cell(t2,c?c[1]:null,false,false)});
+  const cnt=[0,0,0,0,0];let yang=0,eum=0;
+  for(const c of cols){if(!c)continue;cnt[ganOh(c[0])]++;cnt[jiOh(c[1])]++;(c[0]%2?eum++:yang++);(c[1]%2?eum++:yang++)}
+  const tot=cols.filter(Boolean).length*2;
+  const bars=$('bars');bars.textContent='';
+  cnt.forEach((v,i)=>{const a=document.createElement('span');a.textContent=OH[i];a.style.fontWeight='700';a.style.color=`var(${OHV[i]})`;
+    const b=document.createElement('div');b.className='bar';const f=document.createElement('i');f.style.width=(v/tot*100)+'%';f.style.background=`var(${OHV[i]})`;b.append(f);
+    const c=document.createElement('span');c.className='n';c.textContent=v+'개';bars.append(a,b,c)});
+  $('yang').textContent=yang+'개';$('eum').textContent=eum+'개';
+  const notes=[];
+  notes.push(`일간(나)은 <b>${GAN[r.d[0]]}${OH[ganOh(r.d[0])]}</b>이에요. 14~18강에서 이 글자의 자연 이미지를 다시 읽어 보세요.`);
+  if(!known)notes.push('시각을 모르면 시주를 비워 두고 <b>여섯 글자</b>로 공부해도 괜찮아요. (27강)');
+  if(known&&$('corr').checked)notes.push(`30분 보정을 해서 <b>${fmt(r.smin)}</b> 기준으로 시주를 정했어요. 보정을 끄면 결과가 달라질 수 있어요.`);
+  if(r.o===600||r.o===570)notes.push('태어난 날이 <b>서머타임</b> 기간이라 1시간을 빼고 계산했어요. (26강)');
+  if(r.near)notes.push(`태어난 때가 <b>${JNAME[r.jk]}</b> 같은 절기가 바뀌는 시각과 가까워요. 연주나 월주가 달라질 수 있으니 다른 만세력과도 한 번 비교해 보세요. (25강)`);
+  if(known&&r.h[1]===0)notes.push('자시(밤 11시 반 무렵~)에 태어났어요. 자정 전에 태어났다면, 보는 방법에 따라 <b>일주가 다음 날</b>로 바뀌기도 해요. 여기서는 자시부터 다음 날로 계산했어요.');
+  notes.push('여기 나온 여덟 글자를 27강 사주표에 옮겨 적고, 일간에 동그라미를 쳐 보세요.');
+  $('notes').innerHTML=notes.map(x=>'<li>'+x+'</li>').join('');
+  $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth',block:'start'});
+});
+}
+</script></body></html>
